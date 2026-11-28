@@ -16,7 +16,7 @@ const {
   normalizeEpKey,
   normalizeKkEpisodes,
   isSameMovie,
-} = require('./app.js');
+} = require('./public/app.js');
 
 // URL security validation
 assert.equal(safeUrl('https://embed10.streamc.xyz/embed.php?hash=abc', { httpsOnly: true }), 'https://embed10.streamc.xyz/embed.php?hash=abc');
@@ -43,10 +43,10 @@ assert.equal(
 assert.ok(pickCardImg({}).startsWith('data:image/svg+xml'));
 
 // Endpoint builders
-assert.equal(buildListUrl('danh-sach/phim-le', 2), 'https://phim.nguonc.com/api/films/danh-sach/phim-le?page=2');
-assert.equal(buildListUrl('/phim-moi-cap-nhat/', -5), 'https://phim.nguonc.com/api/films/phim-moi-cap-nhat?page=1');
-assert.equal(buildSearchUrl('lạc lối', 3), 'https://phim.nguonc.com/api/films/search?keyword=l%E1%BA%A1c%20l%E1%BB%91i&page=3');
-assert.equal(buildFilmUrl('van-vu-vuong'), 'https://phim.nguonc.com/api/film/van-vu-vuong');
+assert.equal(buildListUrl('danh-sach/phim-le', 2), '/api/films/danh-sach/phim-le?page=2');
+assert.equal(buildListUrl('/phim-moi-cap-nhat/', -5), '/api/films/phim-moi-cap-nhat?page=1');
+assert.equal(buildSearchUrl('lạc lối', 3), '/api/films/search?keyword=l%E1%BA%A1c%20l%E1%BB%91i&page=3');
+assert.equal(buildFilmUrl('van-vu-vuong'), '/api/film/van-vu-vuong');
 
 // Hash route parsing
 assert.deepEqual(parseRoute(''), { view: 'home' });

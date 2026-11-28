@@ -1,4 +1,5 @@
-const API_BASE = 'https://phim.nguonc.com/api';
+// Same-origin proxy served by the Worker (src/worker.js): no CORS, edge-cached.
+const API_BASE = '/api';
 const FALLBACK_IMG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
@@ -19,7 +20,7 @@ const HOME_ROWS = [
 const SLUG_ALIAS = { 'hai-huoc': 'phim-hai', 'vien-tuong': 'khoa-hoc-vien-tuong' };
 const STORAGE_KEYS = { myList: 'nguonflix_mylist', history: 'nguonflix_history' };
 
-// ponytail: in-memory cache without TTL; upgrade to SW/proxy if API rate-limits or blocks CORS.
+// Caches in-flight promises so concurrent callers share one request; failures are evicted.
 const cache = new Map();
 
 function safeUrl(raw, { httpsOnly = false } = {}) {
@@ -189,16 +190,22 @@ function writeStore(key, arr) {
   }
 }
 
-async function fetchJson(url) {
+function fetchJson(url) {
   if (cache.has(url)) return cache.get(url);
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const data = await res.json();
-  if (data && data.status !== undefined && data.status !== 'success' && data.status !== true) {
-    throw new Error(data.message || data.msg || 'API error');
-  }
-  cache.set(url, data);
-  return data;
+  const p = fetch(url)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
+    .then((data) => {
+      if (data && data.status !== undefined && data.status !== 'success' && data.status !== true) {
+        throw new Error(data.message || data.msg || 'API error');
+      }
+      return data;
+    });
+  cache.set(url, p);
+  p.catch(() => cache.delete(url));
+  return p;
 }
 
 function el(tag, attrs = {}, ...children) {
